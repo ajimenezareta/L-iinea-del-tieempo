@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        body { background: radial-gradient(circle, #3a2c5e 0%, #151226 100%); color: #fff; font-family: 'Quicksand', sans-serif; margin: 0; padding: 10px; display: flex; flex-direction: column; align-items: center; overflow: hidden; }
+        h1 { font-size: 1.2rem; color: #ffeb3b; margin: 5px 0; }
+        .container { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; max-width: 600px; }
+        .magic-line { background: rgba(255,255,255,0.05); border-radius: 20px; padding: 10px; min-height: 200px; }
+        .slot { background: rgba(0,0,0,0.2); border: 2px dashed rgba(255,255,255,0.2); margin: 5px 0; padding: 8px; border-radius: 12px; font-size: 0.7rem; color: #aaa; text-align: center; }
+        .label { padding: 10px; background: linear-gradient(135deg, #74ebd5 0%, #9face6 100%); color: #222; cursor: grab; border-radius: 15px; font-weight: 700; font-size: 0.7rem; border: 2px solid #fff; box-shadow: 0 4px 10px rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center; gap: 5px; }
+        #feedback { margin: 15px 0; padding: 20px; width: 85%; text-align: center; border-radius: 20px; background: rgba(255,255,255,0.15); border: 3px solid #ffeb3b; font-size: 1.1rem; font-weight: bold; color: #ffeb3b; height: 50px; display: flex; align-items: center; justify-content: center; }
+        #victory-screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(21, 18, 38, 0.95); display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 10; }
+        button { padding: 15px 30px; font-size: 1.2rem; border-radius: 50px; border: none; background: #ffeb3b; cursor: pointer; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>✨ Misión: El Mapa de la Historia ✨</h1>
+    <div class="container">
+        <div><h2>📜 PREHISTORIA</h2><div class="magic-line" id="pre"><div class="slot" id="pre-1" ondrop="drop(event)" ondragover="allowDrop(event)">1</div><div class="slot" id="pre-2" ondrop="drop(event)" ondragover="allowDrop(event)">2</div><div class="slot" id="pre-3" ondrop="drop(event)" ondragover="allowDrop(event)">3</div><div class="slot" id="pre-4" ondrop="drop(event)" ondragover="allowDrop(event)">4</div></div></div>
+        <div><h2>⏳ HISTORIA</h2><div class="magic-line" id="hist"><div class="slot" id="hist-1" ondrop="drop(event)" ondragover="allowDrop(event)">1</div><div class="slot" id="hist-2" ondrop="drop(event)" ondragover="allowDrop(event)">2</div><div class="slot" id="hist-3" ondrop="drop(event)" ondragover="allowDrop(event)">3</div><div class="slot" id="hist-4" ondrop="drop(event)" ondragover="allowDrop(event)">4</div></div></div>
+    </div>
+    <div id="feedback">¡Arrastra las gemas temporales!</div>
+    <div id="bank" style="display:flex; gap:5px; flex-wrap:wrap; justify-content:center;">
+        <div class="label" draggable="true" id="paleo" ondragstart="drag(event)" data-pos="pre-1">🔥 PALEOLÍTICO</div>
+        <div class="label" draggable="true" id="meso" ondragstart="drag(event)" data-pos="pre-2">🏹 MESOLÍTICO</div>
+        <div class="label" draggable="true" id="neo" ondragstart="drag(event)" data-pos="pre-3">🌾 NEOLÍTICO</div>
+        <div class="label" draggable="true" id="metal" ondragstart="drag(event)" data-pos="pre-4">⚔️ METALES</div>
+        <div class="label" draggable="true" id="antig" ondragstart="drag(event)" data-pos="hist-1">🏛️ ANTIGUA</div>
+        <div class="label" draggable="true" id="media" ondragstart="drag(event)" data-pos="hist-2">🏰 MEDIA</div>
+        <div class="label" draggable="true" id="modern" ondragstart="drag(event)" data-pos="hist-3">⛵ MODERNA</div>
+        <div class="label" draggable="true" id="contem" ondragstart="drag(event)" data-pos="hist-4">🌍 CONTEMP.</div>
+    </div>
+
+    <div id="victory-screen">
+        <h2>🎉 ¡Misión Completada con Éxito! 🎉</h2>
+        <button onclick="location.reload()">REINICIAR MISIÓN</button>
+    </div>
+
+    <script>
+        let count = 0;
+        const info = { paleo: "¡Genial! El fuego cambió la Prehistoria.", meso: "¡Bien hecho! La transición ha comenzado.", neo: "¡Excelente! La agricultura nos dio un hogar.", metal: "¡Increíble! El metal forjó nuevas herramientas.", antig: "¡Bravo! Roma y Grecia son la base de la Historia.", media: "¡Fantástico! Castillos y reinos cobran vida.", modern: "¡Muy bien! Los grandes viajes han comenzado.", contem: "¡Magnífico! Estamos en la era global." };
+        function allowDrop(e) { e.preventDefault(); }
+        function drag(e) { e.dataTransfer.setData("text", e.target.id); e.dataTransfer.setData("pos", e.target.dataset.pos); }
+        function drop(e) {
+            e.preventDefault();
+            const id = e.dataTransfer.getData("text");
+            const pos = e.dataTransfer.getData("pos");
+            const feedback = document.getElementById("feedback");
+            if (e.target.id === pos) {
+                e.target.appendChild(document.getElementById(id));
+                feedback.innerText = "✨ " + info[id];
+                count++;
+                if(count === 8) document.getElementById("victory-screen").style.display = "flex";
+            } else { feedback.innerText = "🌀 ¡Inténtalo de nuevo!"; }
+        }
+    </script>
+</body>
+</html>
